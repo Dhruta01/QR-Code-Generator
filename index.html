@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+  ╔══════════════════════════════════════════════════════════════╗
+  ║           QR Code Generator — index.html                    ║
+  ║  Author  : Dhruta Santosh Nalawade                          ║
+  ║  Email   : dhruta597@gmail.com                              ║
+  ║  Version : 1.0.0                                            ║
+  ║  Description: A modern, professional, browser-based QR      ║
+  ║  Code Generator. Uses the free qrcodejs library — no        ║
+  ║  server, no paid API, works 100% offline after load.        ║
+  ╚══════════════════════════════════════════════════════════════╝
+  -->
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- ── SEO Meta Tags ──────────────────────────────────────── -->
+  <title>QR Code Generator — Dhruta Nalawade</title>
+  <meta name="description"
+        content="Generate beautiful QR codes instantly from any text or URL. Free, fast, and browser-based — no server required. Built by Dhruta Santosh Nalawade." />
+  <meta name="author"   content="Dhruta Santosh Nalawade" />
+  <meta name="keywords" content="QR code generator, free QR code, URL to QR, text to QR, download QR PNG" />
+
+  <!-- ── Open Graph (social sharing previews) ──────────────── -->
+  <meta property="og:title"       content="QR Code Generator" />
+  <meta property="og:description" content="Generate & download QR codes instantly from any text or URL. Free, no account needed." />
+  <meta property="og:type"        content="website" />
+
+  <!-- ── Favicon (inline SVG — no external file needed) ───── -->
+  <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔲</text></svg>" />
+
+  <!-- ── Google Fonts: Inter + Outfit ─────────────────────── -->
+  <!-- Inter for body text, Outfit for headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap"
+        rel="stylesheet" />
+
+  <!-- ── Font Awesome 6 (free icons, MIT/SIL license) ─────── -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer" />
+
+  <!-- ── App Stylesheet ────────────────────────────────────── -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!--
+    ── qrcodejs (MIT License — completely free, no API key)
+    GitHub : https://github.com/davidshimjs/qrcodejs
+    CDN    : jsDelivr (open-source, free, no rate limits)
+    We load this with defer so it doesn't block page render.
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+
+  <!-- ── App Script (loaded after DOM is ready) ────────────── -->
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!--   MAIN WRAPPER — centres everything vertically &        -->
+  <!--   horizontally; acts as the top-level landmark.         -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="wrapper">
+
+    <!-- ── Animated background particles (pure CSS) ──────── -->
+    <!-- These decorative blobs are styled via CSS pseudo-elements -->
+
+    <!-- ── HERO HEADER ───────────────────────────────────── -->
+    <header class="hero" aria-label="App heading">
+
+      <!-- "Live" badge pill -->
+      <span class="hero__badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        Free &amp; Instant
+      </span>
+
+      <!-- Main page heading (only one H1 per page — SEO rule) -->
+      <h1 class="hero__title">QR Code Generator</h1>
+
+      <p class="hero__subtitle">
+        Turn any URL or text into a scannable QR code in seconds.<br />
+        No account · No limits · Completely free.
+      </p>
+
+    </header>
+
+    <!-- ── GENERATOR CARD ─────────────────────────────────── -->
+    <!--
+      Glass-morphism card that contains:
+        1. Text / URL input field
+        2. Error message (hidden by default)
+        3. Generate + Clear buttons
+        4. QR output section (hidden until generated)
+    -->
+    <section class="card" aria-label="QR code generator">
+
+      <!-- ── Input Group ──────────────────────────────────── -->
+      <div class="input-group">
+
+        <label class="input-label" for="qr-input">
+          Enter Text or URL
+        </label>
+
+        <!-- Wrapper gives us the absolute-positioned icon -->
+        <div class="input-wrapper">
+          <!-- Decorative icon — CSS positions it inside the input -->
+          <i class="fa-solid fa-link input-icon" aria-hidden="true"></i>
+
+          <!--
+            qr-input  — the main text field.
+            maxlength  = 2953 (QR v40 alphanumeric max for common mode).
+            Enter key  → handled in script.js (keydown listener).
+          -->
+          <input
+            id="qr-input"
+            type="text"
+            placeholder="https://example.com  or  any text…"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="2953"
+            aria-label="Text or URL to encode into a QR code"
+            aria-describedby="error-msg"
+          />
+        </div>
+
+        <!--
+          Error message — hidden by default (display:none via CSS).
+          script.js adds / removes the "visible" class.
+          role="alert" + aria-live="polite" announces it to screen readers.
+        -->
+        <p class="error-msg" id="error-msg" role="alert" aria-live="polite">
+          <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+          Please enter some text or a URL to generate a QR code.
+        </p>
+
+      </div><!-- /.input-group -->
+
+      <!-- ── Action Buttons ──────────────────────────────── -->
+      <div class="btn-row">
+
+        <!--
+          Generate button — id used by script.js to attach click listener.
+          Also triggered when the user presses Enter inside #qr-input.
+        -->
+        <button id="btn-generate" class="btn btn--primary" type="button">
+          <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+          Generate QR
+        </button>
+
+        <!--
+          Clear button — resets the input, hides QR output,
+          hides error message.
+        -->
+        <button id="btn-clear" class="btn btn--secondary" type="button">
+          <i class="fa-solid fa-broom" aria-hidden="true"></i>
+          Clear
+        </button>
+
+      </div><!-- /.btn-row -->
+
+      <!-- ── QR Output Section ───────────────────────────── -->
+      <!--
+        Starts hidden (opacity:0, pointer-events:none via CSS).
+        script.js adds class "visible" after generating the QR code,
+        triggering a smooth CSS fade-in + slide-up transition.
+        aria-live="polite" announces updates to screen readers.
+      -->
+      <div class="qr-section" id="qr-section" aria-live="polite" aria-label="Generated QR code output">
+
+        <!-- Visual divider line -->
+        <div class="divider" role="separator" aria-hidden="true"></div>
+
+        <!--
+          White frame for the QR code.
+          Corner-accent decorations are added via CSS ::before / ::after.
+          qrcodejs will inject a <canvas> inside #qr-canvas-container.
+        -->
+        <div class="qr-frame" aria-label="QR code display">
+          <!--
+            ⚠️  Do NOT place any child elements here manually.
+            qrcodejs owns this div and will inject a <canvas> into it
+            when QRCode() is called in script.js.
+          -->
+          <div id="qr-canvas-container"></div>
+        </div>
+
+        <!--
+          Download button — script.js reads the <canvas> element,
+          converts it to a PNG data URL, and triggers a browser download.
+        -->
+        <button id="btn-download" class="btn btn--download" type="button"
+                aria-label="Download the generated QR code as a PNG file">
+          <i class="fa-solid fa-download" aria-hidden="true"></i>
+          Download PNG
+        </button>
+
+      </div><!-- /#qr-section -->
+
+    </section><!-- /.card -->
+
+    <!-- ── FOOTER ─────────────────────────────────────────── -->
+    <!--
+      Contains author credit, email, and the "Built for Digital Heroes"
+      CTA button that opens https://digitalheroesco.com.
+    -->
+    <footer class="footer" aria-label="Site footer">
+
+      <p class="footer__name">
+        <i class="fa-solid fa-code" aria-hidden="true"></i>
+        Created by <strong>Dhruta Santosh Nalawade</strong>
+      </p>
+
+      <p class="footer__email">
+        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+        <a href="mailto:dhruta597@gmail.com"
+           aria-label="Send email to Dhruta Santosh Nalawade">
+          dhruta597@gmail.com
+        </a>
+      </p>
+
+      <!--
+        "Built for Digital Heroes" — exact label as specified.
+        Opens https://digitalheroesco.com in a new tab.
+        rel="noopener noreferrer" prevents the new tab from having
+        a reference back to this page (security best practice).
+      -->
+      <a
+        id="btn-digital-heroes"
+        class="btn--hero"
+        href="https://digitalheroesco.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Visit Digital Heroes Co website"
+      >
+        <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+        Built for Digital Heroes
+      </a>
+
+    </footer>
+
+  </div><!-- /.wrapper -->
+
+</body>
+</html>

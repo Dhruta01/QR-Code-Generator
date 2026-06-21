@@ -1,0 +1,652 @@
+/* ============================================================
+   QR Code Generator — style.css
+   Author  : Dhruta Santosh Nalawade
+   Email   : dhruta597@gmail.com
+   Version : 1.0.0
+
+   TABLE OF CONTENTS
+   ─────────────────────────────────────────────────────────
+   01. Google Fonts import
+   02. CSS Custom Properties (design tokens)
+   03. Reset & base styles
+   04. Animated background orbs
+   05. Layout wrapper
+   06. Hero / header section
+   07. Glass card
+   08. Input group & text field
+   09. Error message
+   10. Buttons (primary, secondary, download, hero CTA)
+   11. QR output section
+   12. Footer
+   13. Keyframe animations
+   14. Responsive overrides (≤ 480 px)
+   ============================================================ */
+
+
+/* ── 01. Google Fonts ─────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&display=swap');
+
+
+/* ── 02. CSS Custom Properties (Design Tokens) ────────────── */
+/*
+  All colours, sizes, and timings live here.
+  Change them once → the whole UI updates.
+*/
+:root {
+  /* --- Colours --- */
+  --clr-bg-start       : #0f0c29;          /* deep navy      */
+  --clr-bg-mid         : #302b63;          /* purple-navy    */
+  --clr-bg-end         : #24243e;          /* dark slate     */
+
+  --clr-accent-purple  : #a855f7;          /* vivid purple   */
+  --clr-accent-indigo  : #6366f1;          /* indigo         */
+  --clr-accent-pink    : #ec4899;          /* hot pink       */
+  --clr-accent-green   : #10b981;          /* emerald        */
+
+  --clr-glass-bg       : rgba(255,255,255,0.07);
+  --clr-glass-border   : rgba(255,255,255,0.14);
+
+  --clr-text-primary   : #f1f5f9;
+  --clr-text-secondary : #94a3b8;
+  --clr-text-muted     : #64748b;
+
+  --clr-error          : #f87171;
+  --clr-white          : #ffffff;
+
+  /* --- Typography --- */
+  --font-heading : 'Outfit', sans-serif;
+  --font-body    : 'Inter',  sans-serif;
+
+  /* --- Spacing (4 px base scale) --- */
+  --sp-1  : 0.25rem;   /*  4 px */
+  --sp-2  : 0.5rem;    /*  8 px */
+  --sp-3  : 0.75rem;   /* 12 px */
+  --sp-4  : 1rem;      /* 16 px */
+  --sp-5  : 1.25rem;   /* 20 px */
+  --sp-6  : 1.5rem;    /* 24 px */
+  --sp-8  : 2rem;      /* 32 px */
+  --sp-10 : 2.5rem;    /* 40 px */
+  --sp-12 : 3rem;      /* 48 px */
+
+  /* --- Border radii --- */
+  --radius-sm   : 8px;
+  --radius-md   : 16px;
+  --radius-lg   : 24px;
+  --radius-full : 9999px;
+
+  /* --- Shadows --- */
+  --shadow-card     : 0 25px 60px rgba(0,0,0,0.55);
+  --shadow-btn-gen  : 0 8px 28px rgba(168,85,247,0.50);
+  --shadow-btn-dl   : 0 8px 28px rgba(16,185,129,0.45);
+  --shadow-btn-hero : 0 8px 28px rgba(236,72,153,0.45);
+  --shadow-qr       : 0 12px 40px rgba(0,0,0,0.45);
+
+  /* --- Transitions --- */
+  --t-fast   : 0.15s ease;
+  --t-normal : 0.3s  ease;
+  --t-slow   : 0.6s  ease;
+}
+
+
+/* ── 03. Reset & Base Styles ──────────────────────────────── */
+*,
+*::before,
+*::after {
+  margin     : 0;
+  padding    : 0;
+  box-sizing : border-box;
+}
+
+html {
+  scroll-behavior : smooth;
+  -webkit-text-size-adjust: 100%;   /* prevent iOS font scaling */
+}
+
+body {
+  font-family        : var(--font-body);
+  font-size          : 1rem;
+  line-height        : 1.6;
+  color              : var(--clr-text-primary);
+
+  /* Three-stop gradient background — fixed so it doesn't scroll */
+  background         : linear-gradient(135deg,
+                         var(--clr-bg-start),
+                         var(--clr-bg-mid),
+                         var(--clr-bg-end));
+  background-attachment : fixed;
+  min-height         : 100vh;
+
+  /* Centre content vertically + horizontally */
+  display            : flex;
+  flex-direction     : column;
+  align-items        : center;
+  justify-content    : center;
+
+  padding            : var(--sp-8) var(--sp-4);
+  overflow-x         : hidden;
+  position           : relative;
+}
+
+
+/* ── 04. Animated Background Orbs ────────────────────────── */
+/*
+  Two large blurred colour circles drift slowly to create depth.
+  They are painted via body::before and body::after so they need
+  no extra HTML elements.
+  z-index: 0 keeps them behind all real content (z-index: 1).
+*/
+body::before,
+body::after {
+  content        : '';
+  position       : fixed;
+  border-radius  : 50%;
+  filter         : blur(110px);
+  opacity        : 0.22;
+  pointer-events : none;    /* orbs must never capture mouse events */
+  z-index        : 0;
+  animation      : orbFloat 14s ease-in-out infinite alternate;
+}
+
+/* Purple orb — top-left */
+body::before {
+  width           : 580px;
+  height          : 580px;
+  background      : var(--clr-accent-purple);
+  top             : -220px;
+  left            : -220px;
+  animation-delay : 0s;
+}
+
+/* Pink orb — bottom-right */
+body::after {
+  width           : 480px;
+  height          : 480px;
+  background      : var(--clr-accent-pink);
+  bottom          : -160px;
+  right           : -160px;
+  animation-delay : -7s;   /* offset so both orbs move out of phase */
+}
+
+@keyframes orbFloat {
+  0%   { transform: translate(0, 0)   scale(1);   }
+  100% { transform: translate(45px, 45px) scale(1.12); }
+}
+
+
+/* ── 05. Layout Wrapper ───────────────────────────────────── */
+/*
+  Max-width 560 px keeps the card readable on large screens.
+  z-index: 1 places content above the orbs (z-index: 0).
+*/
+.wrapper {
+  position       : relative;
+  z-index        : 1;
+  width          : 100%;
+  max-width      : 560px;
+  display        : flex;
+  flex-direction : column;
+  gap            : var(--sp-6);
+}
+
+
+/* ── 06. Hero / Header Section ───────────────────────────── */
+.hero {
+  text-align : center;
+  padding    : var(--sp-2) 0;
+}
+
+/* ── "Free & Instant" badge pill ── */
+.hero__badge {
+  display         : inline-flex;
+  align-items     : center;
+  gap             : var(--sp-2);
+  background      : rgba(168,85,247,0.18);
+  border          : 1px solid rgba(168,85,247,0.38);
+  border-radius   : var(--radius-full);
+  padding         : var(--sp-1) var(--sp-4);
+  font-size       : 0.72rem;
+  font-weight     : 700;
+  color           : var(--clr-accent-purple);
+  letter-spacing  : 0.06em;
+  text-transform  : uppercase;
+  margin-bottom   : var(--sp-4);
+  /* Staggered entrance animations */
+  animation       : fadeDown 0.6s 0.0s ease both;
+}
+
+/* Pulsing live-indicator dot inside the badge */
+.badge-dot {
+  display       : inline-block;
+  width         : 6px;
+  height        : 6px;
+  background    : var(--clr-accent-purple);
+  border-radius : 50%;
+  animation     : dotPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+  0%, 100% { opacity: 1; transform: scale(1);   }
+  50%       { opacity: 0.3; transform: scale(0.7); }
+}
+
+/* ── Main heading ── */
+.hero__title {
+  font-family : var(--font-heading);
+  font-size   : clamp(2rem, 6vw, 2.9rem);
+  font-weight : 800;
+  line-height : 1.15;
+  /* Gradient text using background-clip trick */
+  background  : linear-gradient(135deg,
+                  var(--clr-white)          0%,
+                  var(--clr-accent-purple) 50%,
+                  var(--clr-accent-pink)  100%);
+  -webkit-background-clip : text;
+  -webkit-text-fill-color : transparent;
+  background-clip          : text;
+  margin-bottom : var(--sp-3);
+  animation     : fadeDown 0.6s 0.12s ease both;
+}
+
+.hero__subtitle {
+  color       : var(--clr-text-secondary);
+  font-size   : 0.97rem;
+  font-weight : 400;
+  animation   : fadeDown 0.6s 0.22s ease both;
+}
+
+
+/* ── 07. Glass Card ───────────────────────────────────────── */
+/*
+  Glassmorphism: semi-transparent background + backdrop-filter blur.
+  The blur effect is what creates the frosted-glass look.
+*/
+.card {
+  background              : var(--clr-glass-bg);
+  border                  : 1px solid var(--clr-glass-border);
+  border-radius           : var(--radius-lg);
+  padding                 : var(--sp-8);
+  box-shadow              : var(--shadow-card);
+  backdrop-filter         : blur(20px);
+  -webkit-backdrop-filter : blur(20px);      /* Safari support */
+  animation               : fadeUp 0.7s 0.3s ease both;
+}
+
+
+/* ── 08. Input Group & Text Field ─────────────────────────── */
+.input-group {
+  display        : flex;
+  flex-direction : column;
+  gap            : var(--sp-2);
+  margin-bottom  : var(--sp-6);
+}
+
+.input-label {
+  font-size      : 0.8rem;
+  font-weight    : 600;
+  color          : var(--clr-text-secondary);
+  letter-spacing : 0.05em;
+  text-transform : uppercase;
+}
+
+/* Relative wrapper lets us position the icon inside the input */
+.input-wrapper {
+  position    : relative;
+  display     : flex;
+  align-items : center;
+}
+
+/* Icon sits absolute, flush-left, vertically centred */
+.input-icon {
+  position       : absolute;
+  left           : var(--sp-4);
+  color          : var(--clr-text-muted);
+  font-size      : 1rem;
+  pointer-events : none;          /* never captures clicks */
+  transition     : color var(--t-normal);
+  z-index        : 2;
+}
+
+#qr-input {
+  width         : 100%;
+  /* left-padding clears the icon; right-padding leaves breathing room */
+  padding       : 0.9rem var(--sp-4) 0.9rem 2.9rem;
+  background    : rgba(255,255,255,0.06);
+  border        : 1.5px solid rgba(255,255,255,0.11);
+  border-radius : var(--radius-md);
+  font-family   : var(--font-body);
+  font-size     : 1rem;
+  color         : var(--clr-text-primary);
+  outline       : none;
+  caret-color   : var(--clr-accent-purple);
+  transition    : border-color var(--t-normal),
+                  background   var(--t-normal),
+                  box-shadow   var(--t-normal);
+}
+
+#qr-input::placeholder {
+  color: var(--clr-text-muted);
+}
+
+/* Focused state — purple ring, tinted background */
+#qr-input:focus {
+  border-color : var(--clr-accent-purple);
+  background   : rgba(168,85,247,0.09);
+  box-shadow   : 0 0 0 3px rgba(168,85,247,0.22);
+}
+
+/* When the input wrapper has focus, colour the icon too */
+.input-wrapper:focus-within .input-icon {
+  color: var(--clr-accent-purple);
+}
+
+
+/* ── 09. Error Message ────────────────────────────────────── */
+/*
+  Hidden by default — script.js toggles the "visible" class.
+  The shake keyframe draws attention to the error without being
+  too aggressive.
+*/
+.error-msg {
+  display     : none;           /* hidden until .visible is added */
+  align-items : center;
+  gap         : var(--sp-2);
+  color       : var(--clr-error);
+  font-size   : 0.84rem;
+  font-weight : 500;
+  padding     : var(--sp-2) var(--sp-4);
+  background  : rgba(248,113,113,0.10);
+  border      : 1px solid rgba(248,113,113,0.25);
+  border-radius : var(--radius-sm);
+}
+
+/* script.js adds this class to show the message */
+.error-msg.visible {
+  display   : flex;
+  animation : shake 0.4s ease;
+}
+
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%      { transform: translateX(-7px); }
+  40%      { transform: translateX(7px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+
+
+/* ── 10. Buttons ──────────────────────────────────────────── */
+
+/* ── Base button reset & shared styles ── */
+.btn {
+  flex            : 1;
+  min-width       : 120px;
+  display         : inline-flex;
+  align-items     : center;
+  justify-content : center;
+  gap             : var(--sp-2);
+  padding         : 0.85rem var(--sp-6);
+  border          : none;
+  border-radius   : var(--radius-md);
+  font-family     : var(--font-body);
+  font-size       : 0.95rem;
+  font-weight     : 600;
+  cursor          : pointer;
+  transition      : transform   var(--t-fast),
+                    box-shadow  var(--t-normal),
+                    background  var(--t-normal),
+                    color       var(--t-normal);
+  -webkit-user-select : none;
+  user-select         : none;
+}
+
+/* Slight shrink on click for tactile feel */
+.btn:active {
+  transform: scale(0.96);
+}
+
+/* Flex row that holds Generate + Clear side by side */
+.btn-row {
+  display  : flex;
+  gap      : var(--sp-4);
+  flex-wrap: wrap;
+}
+
+/* ── Generate button (primary) ── */
+.btn--primary {
+  background : linear-gradient(135deg,
+                 var(--clr-accent-indigo),
+                 var(--clr-accent-purple));
+  color      : var(--clr-white);
+  box-shadow : var(--shadow-btn-gen);
+}
+
+.btn--primary:hover {
+  transform  : translateY(-2px);
+  box-shadow : 0 14px 36px rgba(168,85,247,0.65);
+}
+
+/* ── Clear button (secondary / ghost) ── */
+.btn--secondary {
+  background  : rgba(255,255,255,0.07);
+  color       : var(--clr-text-secondary);
+  border      : 1.5px solid rgba(255,255,255,0.11);
+}
+
+.btn--secondary:hover {
+  background : rgba(255,255,255,0.14);
+  color      : var(--clr-text-primary);
+  transform  : translateY(-2px);
+}
+
+/* ── Download PNG button (green accent) ── */
+.btn--download {
+  background : linear-gradient(135deg, #10b981, #059669);
+  color      : var(--clr-white);
+  box-shadow : var(--shadow-btn-dl);
+  width      : 100%;
+  max-width  : 240px;
+}
+
+.btn--download:hover {
+  transform  : translateY(-2px);
+  box-shadow : 0 14px 36px rgba(16,185,129,0.60);
+}
+
+/* ── "Built for Digital Heroes" CTA (footer) ── */
+/*
+  This is an <a> tag styled as a button — pill shape, pink gradient.
+*/
+.btn--hero {
+  display         : inline-flex;
+  align-items     : center;
+  gap             : var(--sp-2);
+  padding         : 0.65rem 1.4rem;
+  margin-top      : var(--sp-2);
+  background      : linear-gradient(135deg,
+                      var(--clr-accent-pink),
+                      var(--clr-accent-purple));
+  color           : var(--clr-white);
+  border          : none;
+  border-radius   : var(--radius-full);
+  font-family     : var(--font-body);
+  font-size       : 0.85rem;
+  font-weight     : 700;
+  letter-spacing  : 0.02em;
+  text-decoration : none;
+  cursor          : pointer;
+  box-shadow      : var(--shadow-btn-hero);
+  transition      : transform  var(--t-fast),
+                    box-shadow var(--t-normal);
+  -webkit-user-select : none;
+  user-select         : none;
+}
+
+.btn--hero:hover {
+  transform  : translateY(-2px) scale(1.04);
+  box-shadow : 0 14px 34px rgba(236,72,153,0.60);
+}
+
+.btn--hero:active {
+  transform: scale(0.97);
+}
+
+
+/* ── 11. QR Output Section ───────────────────────────────── */
+/*
+  Hidden on page load via opacity:0 + pointer-events:none.
+  script.js adds class "visible" which triggers the CSS transition.
+*/
+.qr-section {
+  margin-top     : var(--sp-8);
+  display        : flex;
+  flex-direction : column;
+  align-items    : center;
+  gap            : var(--sp-6);
+  opacity        : 0;
+  transform      : translateY(18px);
+  pointer-events : none;
+  transition     : opacity   var(--t-slow),
+                   transform var(--t-slow);
+}
+
+/* Visibility state — toggled by script.js */
+.qr-section.visible {
+  opacity        : 1;
+  transform      : translateY(0);
+  pointer-events : all;
+}
+
+/* Thin gradient divider line */
+.divider {
+  width      : 100%;
+  height     : 1px;
+  background : linear-gradient(to right,
+                 transparent,
+                 var(--clr-glass-border) 25%,
+                 var(--clr-glass-border) 75%,
+                 transparent);
+}
+
+/* White frame that holds the QR canvas */
+.qr-frame {
+  position         : relative;
+  background       : var(--clr-white);
+  padding          : var(--sp-5);
+  border-radius    : var(--radius-md);
+  box-shadow       : var(--shadow-qr);
+  display          : inline-flex;
+  align-items      : center;
+  justify-content  : center;
+}
+
+/*
+  Purple corner accents drawn with CSS borders — top-left + bottom-right.
+  They add visual polish without any extra HTML.
+*/
+.qr-frame::before,
+.qr-frame::after {
+  content      : '';
+  position     : absolute;
+  width        : 22px;
+  height       : 22px;
+  border-color : var(--clr-accent-purple);
+  border-style : solid;
+}
+
+.qr-frame::before {
+  top          : -3px;
+  left         : -3px;
+  border-width : 3px 0 0 3px;
+  border-radius: 4px 0 0 0;
+}
+
+.qr-frame::after {
+  bottom       : -3px;
+  right        : -3px;
+  border-width : 0 3px 3px 0;
+  border-radius: 0 0 4px 0;
+}
+
+/* qrcodejs injects a <canvas> here — keep it block-level */
+#qr-canvas-container canvas,
+#qr-canvas-container img {
+  display       : block;
+  border-radius : 3px;
+}
+
+
+/* ── 12. Footer ───────────────────────────────────────────── */
+.footer {
+  text-align     : center;
+  display        : flex;
+  flex-direction : column;
+  align-items    : center;
+  gap            : var(--sp-2);
+  padding        : var(--sp-3) 0 var(--sp-4);
+  animation      : fadeUp 0.7s 0.5s ease both;
+}
+
+.footer__name {
+  font-size   : 0.88rem;
+  font-weight : 600;
+  color       : var(--clr-text-primary);
+  display     : flex;
+  align-items : center;
+  gap         : var(--sp-2);
+}
+
+.footer__email {
+  font-size   : 0.82rem;
+  color       : var(--clr-text-muted);
+  display     : flex;
+  align-items : center;
+  gap         : var(--sp-2);
+}
+
+.footer__email a {
+  color           : var(--clr-accent-purple);
+  text-decoration : none;
+  transition      : color var(--t-normal);
+}
+
+.footer__email a:hover {
+  color: var(--clr-accent-pink);
+}
+
+
+/* ── 13. Keyframe Animations ──────────────────────────────── */
+/* Elements slide down from above when the page loads */
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Elements slide up from below when the page loads */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ── 14. Responsive Overrides (≤ 480 px) ─────────────────── */
+@media (max-width: 480px) {
+
+  /* Reduce card padding on small screens */
+  .card {
+    padding: var(--sp-6);
+  }
+
+  /* Stack buttons vertically on narrow screens */
+  .btn-row {
+    flex-direction: column;
+  }
+
+  .btn {
+    width: 100%;
+  }
+
+  /* Slightly smaller heading on phones */
+  .hero__title {
+    font-size: 1.85rem;
+  }
+}
